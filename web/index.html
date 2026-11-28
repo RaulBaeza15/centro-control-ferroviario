@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><title>Centro de control ferroviario</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#10151c;color:#e6edf3}
+header{padding:10px 16px;background:#1b2430;display:flex;gap:24px;align-items:center}
+main{display:grid;grid-template-columns:2fr 1fr;gap:12px;padding:12px}
+#map{height:420px;border-radius:8px}
+section{background:#1b2430;border-radius:8px;padding:10px;overflow:auto;max-height:420px}
+h2{margin:0 0 6px;font-size:15px} .alta{color:#ff6b6b}.media{color:#ffc857}
+pre{white-space:pre-wrap;font-size:13px} input{width:70%;padding:6px} li{margin:3px 0;font-size:13px}
+</style></head><body>
+<header><h1 style="font-size:18px;margin:0">Centro de control ferroviario</h1><span id="estado"></span></header>
+<main>
+<div id="map"></div>
+<section><h2>Anomalias</h2><ul id="anom"></ul></section>
+<section><h2>Consulta en lenguaje natural</h2>
+<input id="q" value="que trenes tienen retraso y que protocolo aplica?"> <button onclick="preguntar()">Preguntar</button>
+<pre id="resp"></pre></section>
+<section><h2>Monitorizacion (sistema, agente y dato)</h2><pre id="met"></pre></section>
+</main>
+<script>
+const map=L.map('map').setView([40.2,-3.7],6);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'&copy; OpenStreetMap'}).addTo(map);
+const capa=L.layerGroup().addTo(map);
+const color=d=>d>=60?'#ff3b30':d>=30?'#ff9500':d>=15?'#ffd60a':'#34c759';
+async function j(u,o){const r=await fetch(u,o);return r.json()}
+async function refrescar(){
+ const e=await j('/api/estado');
+ estado.textContent=e.trenes?`${e.trenes} trenes | retraso medio ${e.retraso_medio} min | captura hace ${e.segundos_desde_captura}s`:'sin datos: ejecuta el collector';
+ capa.clearLayers();
+ (await j('/api/trenes')).forEach(t=>L.circleMarker([t.lat,t.lon],{radius:5,color:color(t.delay_minutes||0),fillOpacity:.8})
+  .bindPopup(`${t.product} ${t.origin} -> ${t.destination}<br>retraso: ${t.delay_minutes??'?'} min`).addTo(capa));
+ anom.innerHTML=(await j('/api/anomalias')).map(a=>`<li class="${a.severity}">[${a.severity}] ${a.detail}</li>`).join('')||'<li>sin anomalias</li>';
+ met.textContent=JSON.stringify(await j('/api/metricas'),null,1);
+}
+async function preguntar(){
+ const r=await j('/api/pregunta',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pregunta:q.value})});
+ resp.textContent=r.respuesta+'\n\nFuentes: '+(r.fuentes.join(', ')||'-')+'\nHerramientas: '+(r.herramientas.join(', ')||'-');
+ refrescar();
+}
+refrescar();setInterval(refrescar,60000);
+</script></body></html>
