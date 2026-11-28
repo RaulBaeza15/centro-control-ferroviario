@@ -1,0 +1,4 @@
+data/red.db
+__pycache__/
+*.pyc
+.env
