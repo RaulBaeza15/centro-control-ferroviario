@@ -1,0 +1,17 @@
+# Un solo comando:  docker compose up --build   -> http://localhost:8000
+services:
+  collector:
+    build: .
+    command: python -m src.collector --loop
+    volumes: ["./data:/app/data"]
+    env_file: [.env.example]
+  detector:
+    build: .
+    command: sh -c "while true; do python -m src.detector; sleep 120; done"
+    volumes: ["./data:/app/data"]
+    depends_on: [collector]
+  web:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["./data:/app/data"]
+    depends_on: [collector]
