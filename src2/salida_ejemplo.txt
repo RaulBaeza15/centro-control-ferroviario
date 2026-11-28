@@ -1,0 +1,33 @@
+PASO 1. PEDIR: descargo la flota de trenes de la API
+  codigo HTTP: 200 (200 = todo bien)
+  tipo recibido: dict; trenes recibidos: 337
+  ejemplo de UN tren tal cual llega (recortado):
+  {"id": "ld-71801", "trainCode": "71801", "type": "long_distance", "latitude": 43.680912, "longitude": -7.4955277, "timestamp": "2026-11-28T12:27:24Z", "originCode": "21010", "destinationCode": "05193", "originName": "Ferrol", "destinationName": "Ribadeo", "previousStationCode": "05161", "nextStationCode": "05161", "nextStationName": "Xove", "nextStationArrival": "2026-11-28T13:15:00+01:00", "produ
+
+PASO 2. LIMPIAR: me quedo con los campos utiles y tiro los registros rotos
+  validos: 337; descartados por rotos (sin id o sin posicion): 0
+  mismo tren ya limpio: (id, codigo, producto, origen, destino, proxima, tipo_servicio, lat, lon, retraso)
+  OJO: tipo_servicio = campo type de la API (long_distance/commuter), producto = productName (Media Distancia, Alvia...). Son cosas distintas: un Media Distancia puede ser long_distance en la API. Se guardan los dos tal cual, sin reclasificar.
+  ('ld-71801', '71801', 'Media Distancia', 'Ferrol', 'Ribadeo', 'Xove', 'long_distance', 43.680912, -7.4955277, 13)
+
+PASO 3. CREAR LA BASE DE DATOS (SQLite = un solo archivo, sin servidor)
+  archivo: data/red.db
+  tabla snapshots creada (si no existia). Una fila = un tren en un instante.
+
+PASO 4. INSERTAR sin duplicar
+  captura 2026-11-28T12:27:39+00:00: filas antes=0, despues=337, nuevas=337
+
+PASO 5. COMPROBAR con SELECT
+  trenes guardados en total: 337
+  mas retrasado: ('08295', 'Avant', 'Sevilla - Santa Justa', 'Granada', 102)
+  mas retrasado: ('09730', 'Alta Velocidad', 'Marseille St Charles', 'Madrid Pta.Atocha - Almudena Grandes', 91)
+  mas retrasado: ('70309', 'Cercanías', 'Cudillero', 'Gijón/Xixón', 48)
+  tipo_servicio x producto (tal cual la API, sin reclasificar):
+    ('commuter', 'Cercanías', 233)
+    ('long_distance', 'Media Distancia', 26)
+    ('long_distance', 'Regional Express', 19)
+    ('long_distance', 'Alta Velocidad', 14)
+    ('long_distance', 'Alvia', 14)
+    ('long_distance', 'Regional', 11)
+
+LISTO. Ejemplos guardados en src2/salida_ejemplo.txt
