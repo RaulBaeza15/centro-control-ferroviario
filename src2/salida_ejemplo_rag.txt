@@ -1,0 +1,23 @@
+PASO 1. CARGAR: 6 fragmentos (parrafos) de 3 protocolos
+  por que: trozos pequenos = respuestas precisas y citables
+PASO 2. PREGUNTA: 'que hago si hay varios trenes retrasados hacia la misma estacion' -> palabras clave: ['estacion', 'hacia', 'hago', 'misma', 'retrasados', 'trenes', 'varios']
+PASO 3. PUNTUAR: puntos = palabras en comun; mejores 2 fragmentos
+  [2 pts] propagacion.md: Hay propagacion cuando varios servicios que comparten corredor o estacion acumulan
+retraso...
+  [1 pts] incidencias.md: Una incidencia de infraestructura (aviso de Adif: obras, averia de via o de
+electrificacio...
+  por que: es la version simple de RAG; con embeddings seria igual pero por significado
+PASO 4. RESPUESTA con fuentes (esto es lo que se le pasa al LLM como contexto):
+  (fuente: propagacion.md) Hay propagacion cuando varios servicios que comparten corredor o estacion acumulan
+retraso de forma simultanea. Actuacion: identificar el primer servicio retrasado del
+grupo (posible origen), revisar si existe incidencia de infraestructura activa en el
+corredor, priorizar la informacion a los servicios que aun no han entrado en el tramo
+afectado y valorar cambios de anden o reordenacion de circulaciones en la estacion
+siguiente. Fuente: documento interno de la practica.
+  (fuente: incidencias.md) Una incidencia de infraestructura (aviso de Adif: obras, averia de via o de
+electrificacion, incidencia en estacion) afecta potencialmente a todos los servicios
+que la atraviesan. Actuacion: confirmar el alcance consultando los avisos activos de la
+estacion o linea, estimar los servicios afectados, comunicar la alternativa prevista
+(ruta alternativa, transbordo o transporte por carretera cuando proceda) y mantener la
+vigilancia hasta que el aviso se resuelva. Fuente: documento interno de la practica
+(elaborado a partir de los avisos operativos publicos de Adif).
