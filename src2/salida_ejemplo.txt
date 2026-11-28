@@ -1,0 +1,25 @@
+PASO 1. PEDIR: descargo la flota de trenes de la API
+  codigo HTTP: 200 (200 = todo bien)
+  tipo recibido: dict; trenes recibidos: 331
+  ejemplo de UN tren tal cual llega (recortado):
+  {"id": "ld-71801", "trainCode": "71801", "type": "long_distance", "latitude": 43.680912, "longitude": -7.4955277, "timestamp": "2026-11-28T12:19:09Z", "originCode": "21010", "destinationCode": "05193", "originName": "Ferrol", "destinationName": "Ribadeo", "previousStationCode": "05161", "nextStationCode": "05161", "nextStationName": "Xove", "nextStationArrival": "2026-11-28T13:15:00+01:00", "produ
+
+PASO 2. LIMPIAR: me quedo con los campos utiles y tiro los registros rotos
+  validos: 331; descartados por rotos (sin id o sin posicion): 0
+  mismo tren ya limpio: (id, codigo, producto, origen, destino, proxima, lat, lon, retraso)
+  ('ld-71801', '71801', 'Media Distancia', 'Ferrol', 'Ribadeo', 'Xove', 43.680912, -7.4955277, 13)
+
+PASO 3. CREAR LA BASE DE DATOS (SQLite = un solo archivo, sin servidor)
+  archivo: data/red.db
+  tabla snapshots creada (si no existia). Una fila = un tren en un instante.
+
+PASO 4. INSERTAR sin duplicar
+  captura 2026-11-28T12:19:22+00:00: filas antes=0, despues=331, nuevas=331
+
+PASO 5. COMPROBAR con SELECT
+  trenes guardados en total: 331
+  mas retrasado: ('09730', 'Alta Velocidad', 'Marseille St Charles', 'Madrid Pta.Atocha - Almudena Grandes', 89)
+  mas retrasado: ('08295', 'Avant', 'Sevilla - Santa Justa', 'Granada', 84)
+  mas retrasado: ('77522', 'Cercanías', 'Manresa', 'Sant Vicenç de Calders', 56)
+
+LISTO. Ejemplos guardados en src2/salida_ejemplo.txt
