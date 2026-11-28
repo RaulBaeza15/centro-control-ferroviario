@@ -15,5 +15,5 @@ Pasos para completarlo:
 4. Insertar evitando duplicados (mismo tren en la misma captura, una sola vez)
 5. Comprobar con un SELECT count que se guardaron
 """
-#prueba de modificacion
+#prueba de mpod
 # TODO: escribe aqui tu codigo siguiendo los pasos de arriba
