@@ -1,0 +1,24 @@
+PASO 1. LEER la ultima captura (tabla snapshots)
+  captura: 2026-11-28T12:27:39+00:00, 337 trenes (solo se juzga el estado actual)
+
+PASO 2. REGLA 1: retraso individual >= 30 min (alta si >= 60)
+  encontrados: 14
+  ejemplo [alta]: ld-08295 (Avant) Sevilla - Santa Justa->Granada: 102 min
+  ejemplo [alta]: ld-09730 (Alta Velocidad) Marseille St Charles->Madrid Pta.Atocha - Almudena Grandes: 91 min
+  ejemplo [media]: c-2031S70309C4 (Cercanías) Cudillero->Gijón/Xixón: 48 min
+  por que: menos de 30 min es ruido normal; el umbral se puede ajustar
+
+PASO 3. REGLA 2: propagacion (3+ trenes con retraso >= 15 hacia la misma estacion)
+  focos: 1
+  ejemplo [alta]: 4 trenes retrasados hacia Barcelona - Passeig de Gracia: c-5131S15060R17,c-5131S25524R2S,c-5131S30512R15,ld-15036
+  por que: varios trenes al mismo sitio = problema de la red, no de un tren
+
+PASO 4. REGLA 3: incidencias activas en estaciones clave (API /stations/<codigo>/alerts)
+  Madrid Atocha: 0 incidencias
+  Barcelona Sants: 0 incidencias
+  Sol: 0 incidencias
+
+PASO 5. GUARDAR en anomalies (INSERT OR IGNORE: sin duplicados)
+  antes=0 despues=15 nuevas=15
+
+RESUMEN: retrasos=14 propagaciones=1 incidencias=0
